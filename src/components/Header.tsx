@@ -4,8 +4,8 @@ import { MenuIcon } from "lucide-react";
 
 const Header = () => {
   return (
-    <header>
-      <Card className="flex items-center rounded-none justify-between p-4">
+    <header className="mb-2">
+      <Card className="flex items-center rounded-none justify-between border-none border-b border-gray-600 p-4">
         <CardHeader>
           <CardTitle>
             <p>TRAMPO-BAR</p>
