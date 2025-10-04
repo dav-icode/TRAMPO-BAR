@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // ou "sqlite" se preferir algo mais simples
+  url      = env("DATABASE_URL")
+}
+
+model Estabelecimento {
+  id          String   @id @default(cuid())
+  nome        String
+  descricao   String?
+  endereco    String
+  telefone    String
+  email       String?
+  horario     String? // Ex: "Seg-Sex: 18h-2h"
+  logoUrl     String?
+  bannerUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  produtos    Produto[]
+  eventos     Evento[]
+  reservas    Reserva[]
+  categorias  Categoria[]
+}
+
+model Categoria {
+  id                 String          @id @default(cuid())
+  nome               String
+  icone              String?
+  cor                String?
+  estabelecimentoId  String
+  estabelecimento    Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  
+  produtos           Produto[]
+  
+  @@unique([nome, estabelecimentoId])
+}
+
+model Produto {
+  id                 String          @id @default(cuid())
+  nome               String
+  descricao          String
+  preco              Float
+  imagemUrl          String?
+  disponivel         Boolean         @default(true)
+  destaque           Boolean         @default(false)
+  estabelecimentoId  String
+  categoriaId        String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  
+  estabelecimento    Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  categoria          Categoria       @relation(fields: [categoriaId], references: [id])
+}
+
+model Evento {
+  id                 String          @id @default(cuid())
+  nome               String
+  descricao          String?
+  data               DateTime
+  horario            String
+  imagemUrl          String?
+  corGradiente       String? // Ex: "from-purple-900 to-pink-900"
+  estabelecimentoId  String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  
+  estabelecimento    Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  reservas           Reserva[]
+}
+
+model Reserva {
+  id                 String          @id @default(cuid())
+  nomeCliente        String
+  telefoneCliente    String
+  emailCliente       String?
+  numeroPessoas      Int
+  data               DateTime
+  horario            String
+  observacoes        String?
+  status             StatusReserva   @default(PENDENTE)
+  estabelecimentoId  String
+  eventoId           String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  
+  estabelecimento    Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  evento             Evento?         @relation(fields: [eventoId], references: [id])
+}
+
+enum StatusReserva {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+  CONCLUIDA
+}
